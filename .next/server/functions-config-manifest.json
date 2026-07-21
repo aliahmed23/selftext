@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "functions": {
+    "/api/webhook/loop": {},
+    "/api/process": {
+      "maxDuration": 60
+    }
+  }
+}

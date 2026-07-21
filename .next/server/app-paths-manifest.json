@@ -1,0 +1,6 @@
+{
+  "/_not-found/page": "app/_not-found/page.js",
+  "/api/webhook/loop/route": "app/api/webhook/loop/route.js",
+  "/api/process/route": "app/api/process/route.js",
+  "/page": "app/page.js"
+}
