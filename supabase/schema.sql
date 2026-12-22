@@ -18,7 +18,9 @@ create table captures (
   user_notes text,
   generated_action text,
   status text not null default 'pending',
-  processed_at timestamptz
+  processed_at timestamptz,
+  board_column text not null default 'review'
 );
 
 create index captures_status_idx on captures(status);
+create index captures_board_column_idx on captures(board_column);

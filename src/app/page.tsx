@@ -1,3 +1,11 @@
+import Header from "@/components/Header";
+import Board from "@/components/Board";
+
 export default function Home() {
-  return <p>SelfText</p>;
+  return (
+    <>
+      <Header />
+      <Board />
+    </>
+  );
 }
