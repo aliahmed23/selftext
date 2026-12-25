@@ -61,8 +61,17 @@ export default function Board() {
 
   async function handleDelete(id: string) {
     setMenu(null);
+    if (openId === id) setOpenId(null);
+    const removed = captures.find((c) => c.id === id);
     setCaptures((prev) => prev.filter((c) => c.id !== id));
-    await fetch(`/api/captures/${id}`, { method: "DELETE" });
+
+    const res = await fetch(`/api/captures/${id}`, { method: "DELETE" }).catch(() => null);
+    if (!res?.ok && removed) {
+      setCaptures((prev) =>
+        [...prev, removed].sort((a, b) => b.created_at.localeCompare(a.created_at))
+      );
+      window.alert("Couldn't delete that card. Please try again.");
+    }
   }
 
   function handleSaved(id: string, patch: Partial<Capture>) {
@@ -87,6 +96,7 @@ export default function Board() {
               captures={captures.filter((c) => c.review_status === col.id)}
               onOpen={handleOpen}
               onContextMenu={handleContextMenu}
+              onDelete={handleDelete}
             />
           ))}
         </div>
@@ -105,6 +115,7 @@ export default function Board() {
         <CardModal
           capture={openCapture}
           onClose={() => setOpenId(null)}
+          onDelete={() => handleDelete(openCapture.id)}
           onSaved={(patch) => handleSaved(openCapture.id, patch)}
         />
       )}

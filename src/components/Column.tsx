@@ -10,12 +10,14 @@ export default function Column({
   captures,
   onOpen,
   onContextMenu,
+  onDelete,
 }: {
   id: string;
   label: string;
   captures: Capture[];
   onOpen: (id: string) => void;
   onContextMenu: (e: React.MouseEvent, id: string) => void;
+  onDelete: (id: string) => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id });
 
@@ -32,6 +34,7 @@ export default function Column({
             capture={capture}
             onOpen={onOpen}
             onContextMenu={onContextMenu}
+            onDelete={onDelete}
           />
         ))}
       </div>

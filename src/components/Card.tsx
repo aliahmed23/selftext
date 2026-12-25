@@ -3,16 +3,20 @@
 import { useDraggable } from "@dnd-kit/core";
 import type { Capture } from "@/lib/types";
 import { formatDate } from "@/lib/date";
+import CopyButton from "./CopyButton";
+import DeleteButton from "./DeleteButton";
 import Thumb from "./Thumb";
 
 export default function Card({
   capture,
   onOpen,
   onContextMenu,
+  onDelete,
 }: {
   capture: Capture;
   onOpen: (id: string) => void;
   onContextMenu: (e: React.MouseEvent, id: string) => void;
+  onDelete: (id: string) => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: capture.id,
@@ -38,25 +42,29 @@ export default function Card({
       onContextMenu={(e) => onContextMenu(e, capture.id)}
     >
       <Thumb id={capture.id} src={capture.thumbnail} className="card__thumb" />
+      <DeleteButton className="card__delete" onDelete={() => onDelete(capture.id)} />
       {capture.url && (
-        <button
-          type="button"
-          className="card__link-btn"
-          title="Open link"
-          onPointerDown={(e) => e.stopPropagation()}
-          onClick={(e) => {
-            e.stopPropagation();
-            window.open(capture.url!, "_blank", "noopener,noreferrer");
-          }}
-        >
-          &#8599;
-        </button>
+        <div className="card__actions">
+          <CopyButton text={capture.url} className="card__link-btn card__copy" />
+          <button
+            type="button"
+            className="card__link-btn"
+            title="Open link"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              window.open(capture.url!, "_blank", "noopener,noreferrer");
+            }}
+          >
+            &#8599;
+          </button>
+        </div>
       )}
       <div className="card__title-bar">
         <p className="card__title">{title}</p>
+        {capture.category && <p className="card__category">{capture.category}</p>}
         <p className="card__meta">
-          {capture.category && <span className="card__category">{capture.category}</span>}
-          <span>{formatDate(capture.created_at)}</span>
+          Date Sent: {formatDate(capture.created_at)}
         </p>
       </div>
     </div>

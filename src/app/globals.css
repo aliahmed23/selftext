@@ -137,8 +137,6 @@ button {
 }
 
 .card__meta {
-  display: flex;
-  gap: 8px;
   margin: 4px 0 0;
   font-size: 11px;
   color: #888;
@@ -146,7 +144,9 @@ button {
 }
 
 .card__category {
-  color: #000;
+  margin: 4px 0 0;
+  font-size: 11px;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -158,10 +158,15 @@ button {
   object-fit: cover;
 }
 
-.card__link-btn {
+.card__actions {
   position: absolute;
   top: 8px;
   right: 8px;
+  display: flex;
+  gap: 6px;
+}
+
+.card__link-btn {
   width: 28px;
   height: 28px;
   border-radius: 8px;
@@ -297,15 +302,6 @@ button {
   margin: 0;
 }
 
-.field-link {
-  display: block;
-  margin-top: 6px;
-  font-size: 13px;
-  word-break: break-all;
-  color: #000;
-  text-decoration: underline;
-}
-
 .field-textarea {
   width: 100%;
   min-height: 100px;
@@ -328,4 +324,119 @@ button {
 .save-indicator {
   font-size: 11px;
   color: #999;
+}
+
+.modal__thumb-link {
+  display: block;
+}
+
+.modal__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ---------- Buttons ---------- */
+
+.icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.link-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  background: #fff;
+  color: #000;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: #f5f5f5;
+}
+
+.btn--primary {
+  background: #000;
+  border-color: #000;
+  color: #fff;
+}
+
+.btn--primary:hover {
+  background: #333;
+}
+
+.btn--quiet {
+  margin-left: auto;
+  padding: 0 6px;
+  border-color: transparent;
+  color: #707070;
+}
+
+.delete-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #707070;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.delete-btn:hover {
+  color: #c0392b;
+}
+
+.delete-btn--confirm,
+.delete-btn--confirm:hover {
+  background: #c0392b;
+  color: #fff;
+}
+
+.card__delete {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+}
+
+/* Quiet until the card is hovered or focused; always shown on touch screens. */
+@media (hover: hover) {
+  .card__delete,
+  .card__copy {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  .card:hover .card__delete,
+  .card:hover .card__copy,
+  .card__delete:focus-visible,
+  .card__copy:focus-visible {
+    opacity: 1;
+  }
 }

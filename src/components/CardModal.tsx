@@ -3,15 +3,19 @@
 import { useEffect, useRef, useState } from "react";
 import { REVIEW_STATUSES, type Capture, type ReviewStatus } from "@/lib/types";
 import { formatDate } from "@/lib/date";
+import CopyButton from "./CopyButton";
+import DeleteButton from "./DeleteButton";
 import Thumb from "./Thumb";
 
 export default function CardModal({
   capture,
   onClose,
+  onDelete,
   onSaved,
 }: {
   capture: Capture;
   onClose: () => void;
+  onDelete: () => void;
   onSaved: (patch: Partial<Capture>) => void;
 }) {
   const [title, setTitle] = useState(capture.title ?? "");
@@ -21,6 +25,7 @@ export default function CardModal({
   const [summary, setSummary] = useState(capture.summary ?? "");
   const [thumbnail, setThumbnail] = useState(capture.thumbnail ?? "");
   const [reviewStatus, setReviewStatus] = useState<ReviewStatus>(capture.review_status);
+  const [editingLinks, setEditingLinks] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -75,7 +80,20 @@ export default function CardModal({
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal__wrap">
-          <Thumb id={capture.id} src={capture.thumbnail} className="modal__thumb" />
+          {capture.url ? (
+            <a
+              href={capture.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Open link"
+              aria-label="Open link"
+              className="modal__thumb-link"
+            >
+              <Thumb id={capture.id} src={capture.thumbnail} className="modal__thumb" />
+            </a>
+          ) : (
+            <Thumb id={capture.id} src={capture.thumbnail} className="modal__thumb" />
+          )}
           <button type="button" className="modal__close" onClick={onClose}>
             &times;
           </button>
@@ -91,20 +109,52 @@ export default function CardModal({
             />
           </div>
 
-          <div>
-            <p className="field-label">Link</p>
-            <input
-              className="field-input"
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://"
-            />
+          <div className="link-actions">
             {url && (
-              <a href={url} target="_blank" rel="noopener noreferrer" className="field-link">
-                {url}
+              <>
+                <a href={url} target="_blank" rel="noopener noreferrer" className="btn btn--primary">
+                  Link <span aria-hidden="true">&#8599;</span>
+                </a>
+                <CopyButton text={url} className="btn" label="Copy" />
+              </>
+            )}
+            {thumbnail && (
+              <a href={thumbnail} target="_blank" rel="noopener noreferrer" className="btn">
+                Thumbnail
               </a>
             )}
+            <button
+              type="button"
+              className="btn btn--quiet"
+              aria-expanded={editingLinks}
+              onClick={() => setEditingLinks((open) => !open)}
+            >
+              {editingLinks ? "Done" : "Edit links"}
+            </button>
           </div>
+
+          {editingLinks && (
+            <>
+              <div>
+                <p className="field-label">Link</p>
+                <input
+                  className="field-input"
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                  placeholder="https://"
+                />
+              </div>
+              <div>
+                <p className="field-label">Thumbnail</p>
+                <input
+                  className="field-input"
+                  value={thumbnail}
+                  onChange={(e) => setThumbnail(e.target.value)}
+                  placeholder="Image URL"
+                />
+              </div>
+            </>
+          )}
 
           <div>
             <p className="field-label">Status</p>
@@ -143,17 +193,7 @@ export default function CardModal({
           </div>
 
           <div>
-            <p className="field-label">Thumbnail</p>
-            <input
-              className="field-input"
-              value={thumbnail}
-              onChange={(e) => setThumbnail(e.target.value)}
-              placeholder="Image URL"
-            />
-          </div>
-
-          <div>
-            <p className="field-label">Date</p>
+            <p className="field-label">Date Sent</p>
             <p className="field-value">{formatDate(capture.created_at)}</p>
           </div>
 
@@ -167,7 +207,10 @@ export default function CardModal({
             />
           </div>
 
-          <span className="save-indicator">{saving ? "Saving..." : "Saved"}</span>
+          <div className="modal__footer">
+            <DeleteButton className="modal__delete" onDelete={onDelete} />
+            <span className="save-indicator">{saving ? "Saving..." : "Saved"}</span>
+          </div>
         </div>
       </div>
     </div>
