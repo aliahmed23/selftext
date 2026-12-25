@@ -33,7 +33,6 @@ export async function POST() {
             domain: "x.com",
             title: tweet.author,
             summary: tweet.text,
-            category: "tweet",
             status: "processed",
             processed_at: new Date().toISOString(),
           })
@@ -48,7 +47,6 @@ export async function POST() {
           .from("captures")
           .update({
             domain: base,
-            category: base,
             status: "processed",
             processed_at: new Date().toISOString(),
           })
@@ -59,7 +57,6 @@ export async function POST() {
         await supabase
           .from("captures")
           .update({
-            category: "not_link",
             status: "processed",
             processed_at: new Date().toISOString(),
           })

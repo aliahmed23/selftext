@@ -15,7 +15,7 @@ export async function GET() {
 
   const captures = (data ?? []).map((c) => ({
     ...c,
-    board_column: c.board_column ?? "review",
+    review_status: c.review_status ?? "unreviewed",
   }));
 
   return NextResponse.json({ captures });

@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
-import { BOARD_COLUMNS } from "@/lib/types";
+import { REVIEW_STATUSES } from "@/lib/types";
 
 export const runtime = "nodejs";
 
-const ALLOWED_COLUMNS = new Set<string>(BOARD_COLUMNS.map((c) => c.id));
+const ALLOWED_STATUSES = new Set<string>(REVIEW_STATUSES.map((s) => s.id));
 
 export async function PATCH(
   req: NextRequest,
@@ -19,16 +19,19 @@ export async function PATCH(
     return NextResponse.json({ error: "invalid JSON body" }, { status: 400 });
   }
 
-  const update: Record<string, string> = {};
+  const update: Record<string, string | null> = {};
 
   if (typeof body.title === "string") update.title = body.title;
   if (typeof body.url === "string") update.url = body.url;
   if (typeof body.user_notes === "string") update.user_notes = body.user_notes;
-  if (typeof body.board_column === "string") {
-    if (!ALLOWED_COLUMNS.has(body.board_column)) {
-      return NextResponse.json({ error: "invalid board_column" }, { status: 400 });
+  if (typeof body.category === "string") update.category = body.category.trim() || null;
+  if (typeof body.summary === "string") update.summary = body.summary.trim() || null;
+  if (typeof body.thumbnail === "string") update.thumbnail = body.thumbnail.trim() || null;
+  if (typeof body.review_status === "string") {
+    if (!ALLOWED_STATUSES.has(body.review_status)) {
+      return NextResponse.json({ error: "invalid review_status" }, { status: 400 });
     }
-    update.board_column = body.board_column;
+    update.review_status = body.review_status;
   }
 
   if (Object.keys(update).length === 0) {

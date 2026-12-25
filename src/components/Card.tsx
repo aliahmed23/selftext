@@ -2,7 +2,8 @@
 
 import { useDraggable } from "@dnd-kit/core";
 import type { Capture } from "@/lib/types";
-import { pastelForId } from "@/lib/pastel";
+import { formatDate } from "@/lib/date";
+import Thumb from "./Thumb";
 
 export default function Card({
   capture,
@@ -36,7 +37,7 @@ export default function Card({
       onClick={() => onOpen(capture.id)}
       onContextMenu={(e) => onContextMenu(e, capture.id)}
     >
-      <div className="card__thumb" style={{ background: pastelForId(capture.id) }} />
+      <Thumb id={capture.id} src={capture.thumbnail} className="card__thumb" />
       {capture.url && (
         <button
           type="button"
@@ -53,6 +54,10 @@ export default function Card({
       )}
       <div className="card__title-bar">
         <p className="card__title">{title}</p>
+        <p className="card__meta">
+          {capture.category && <span className="card__category">{capture.category}</span>}
+          <span>{formatDate(capture.created_at)}</span>
+        </p>
       </div>
     </div>
   );

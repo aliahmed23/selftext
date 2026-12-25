@@ -123,10 +123,7 @@ button {
 }
 
 .card__title-bar {
-  height: 45px;
-  display: flex;
-  align-items: center;
-  padding: 0 12px;
+  padding: 10px 12px;
   border-top: 1px solid #f0f0f0;
 }
 
@@ -137,6 +134,28 @@ button {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.card__meta {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: #888;
+  white-space: nowrap;
+}
+
+.card__category {
+  color: #000;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.thumb__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .card__link-btn {
@@ -219,6 +238,7 @@ button {
 }
 
 .modal__thumb {
+  overflow: hidden;
   height: 140px;
   width: 100%;
   border-radius: 14px 14px 0 0;
@@ -270,6 +290,11 @@ button {
 .field-input:focus {
   outline: none;
   border-color: #bbb;
+}
+
+.field-value {
+  font-size: 14px;
+  margin: 0;
 }
 
 .field-link {

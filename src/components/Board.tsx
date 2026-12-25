@@ -11,7 +11,7 @@ import {
 import Column from "./Column";
 import ContextMenu from "./ContextMenu";
 import CardModal from "./CardModal";
-import { BOARD_COLUMNS, type BoardColumn, type Capture } from "@/lib/types";
+import { REVIEW_STATUSES, type ReviewStatus, type Capture } from "@/lib/types";
 
 export default function Board() {
   const [captures, setCaptures] = useState<Capture[]>([]);
@@ -35,18 +35,18 @@ export default function Board() {
     if (!over) return;
 
     const captureId = active.id as string;
-    const newColumn = over.id as BoardColumn;
+    const newStatus = over.id as ReviewStatus;
     const current = captures.find((c) => c.id === captureId);
-    if (!current || current.board_column === newColumn) return;
+    if (!current || current.review_status === newStatus) return;
 
     setCaptures((prev) =>
-      prev.map((c) => (c.id === captureId ? { ...c, board_column: newColumn } : c))
+      prev.map((c) => (c.id === captureId ? { ...c, review_status: newStatus } : c))
     );
 
     fetch(`/api/captures/${captureId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ board_column: newColumn }),
+      body: JSON.stringify({ review_status: newStatus }),
     });
   }
 
@@ -79,12 +79,12 @@ export default function Board() {
     <>
       <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
         <div className="board">
-          {BOARD_COLUMNS.map((col) => (
+          {REVIEW_STATUSES.map((col) => (
             <Column
               key={col.id}
               id={col.id}
               label={col.label}
-              captures={captures.filter((c) => c.board_column === col.id)}
+              captures={captures.filter((c) => c.review_status === col.id)}
               onOpen={handleOpen}
               onContextMenu={handleContextMenu}
             />

@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Capture } from "@/lib/types";
-import { pastelForId } from "@/lib/pastel";
+import { REVIEW_STATUSES, type Capture, type ReviewStatus } from "@/lib/types";
+import { formatDate } from "@/lib/date";
+import Thumb from "./Thumb";
 
 export default function CardModal({
   capture,
@@ -16,6 +17,10 @@ export default function CardModal({
   const [title, setTitle] = useState(capture.title ?? "");
   const [url, setUrl] = useState(capture.url ?? "");
   const [notes, setNotes] = useState(capture.user_notes ?? "");
+  const [category, setCategory] = useState(capture.category ?? "");
+  const [summary, setSummary] = useState(capture.summary ?? "");
+  const [thumbnail, setThumbnail] = useState(capture.thumbnail ?? "");
+  const [reviewStatus, setReviewStatus] = useState<ReviewStatus>(capture.review_status);
   const [saving, setSaving] = useState(false);
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -29,7 +34,15 @@ export default function CardModal({
     if (debounceRef.current) clearTimeout(debounceRef.current);
     setSaving(true);
     debounceRef.current = setTimeout(async () => {
-      const patch = { title, url, user_notes: notes };
+      const patch = {
+        title,
+        url,
+        user_notes: notes,
+        category,
+        summary,
+        thumbnail,
+        review_status: reviewStatus,
+      };
       try {
         const res = await fetch(`/api/captures/${capture.id}`, {
           method: "PATCH",
@@ -48,7 +61,7 @@ export default function CardModal({
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [title, url, notes]);
+  }, [title, url, notes, category, summary, thumbnail, reviewStatus]);
 
   useEffect(() => {
     function handleKey(e: KeyboardEvent) {
@@ -62,7 +75,7 @@ export default function CardModal({
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal__wrap">
-          <div className="modal__thumb" style={{ background: pastelForId(capture.id) }} />
+          <Thumb id={capture.id} src={capture.thumbnail} className="modal__thumb" />
           <button type="button" className="modal__close" onClick={onClose}>
             &times;
           </button>
@@ -91,6 +104,57 @@ export default function CardModal({
                 {url}
               </a>
             )}
+          </div>
+
+          <div>
+            <p className="field-label">Status</p>
+            <select
+              className="field-input"
+              aria-label="Status"
+              value={reviewStatus}
+              onChange={(e) => setReviewStatus(e.target.value as ReviewStatus)}
+            >
+              {REVIEW_STATUSES.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <p className="field-label">Category</p>
+            <input
+              className="field-input"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              placeholder="1 or 2 words"
+            />
+          </div>
+
+          <div>
+            <p className="field-label">Summary</p>
+            <textarea
+              className="field-textarea"
+              value={summary}
+              onChange={(e) => setSummary(e.target.value)}
+              placeholder="What this is about"
+            />
+          </div>
+
+          <div>
+            <p className="field-label">Thumbnail</p>
+            <input
+              className="field-input"
+              value={thumbnail}
+              onChange={(e) => setThumbnail(e.target.value)}
+              placeholder="Image URL"
+            />
+          </div>
+
+          <div>
+            <p className="field-label">Date</p>
+            <p className="field-value">{formatDate(capture.created_at)}</p>
           </div>
 
           <div>
