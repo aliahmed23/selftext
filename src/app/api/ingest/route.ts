@@ -5,7 +5,7 @@ import { REVIEW_STATUSES } from "@/lib/types";
 
 export const runtime = "nodejs";
 
-const TEXT_FIELDS = ["title", "category", "summary", "notes"] as const;
+const TEXT_FIELDS = ["title", "category", "summary", "transcript", "notes"] as const;
 
 function parseHttpUrl(value: unknown): string | null {
   if (typeof value !== "string") return null;
@@ -41,6 +41,7 @@ export async function GET(req: NextRequest) {
       title: "Optional. Short title of the content.",
       category: "Optional. 1 or 2 word categorization of the content.",
       summary: "Optional. One paragraph describing the content.",
+      transcript: "Optional. Full transcript of the content, as one plain text string.",
       thumbnail: "Optional. Direct URL of a thumbnail image (http or https).",
       status: `Optional. One of: ${REVIEW_STATUSES.map((s) => s.label).join(", ")}. Defaults to Unreviewed.`,
       date: "Optional. When the link was sent, as an ISO 8601 timestamp. Defaults to now.",
@@ -51,6 +52,7 @@ export async function GET(req: NextRequest) {
       title: "How to brew better coffee",
       category: "Coffee",
       summary: "A practical guide to grind size, water temperature and brew time.",
+      transcript: "Welcome back. Today we are talking about coffee...",
       thumbnail: "https://example.com/image.jpg",
       status: "Unreviewed",
       date: "2026-12-25T15:00:00Z",
@@ -121,6 +123,7 @@ export async function POST(req: NextRequest) {
       title: text.title,
       category: text.category,
       summary: text.summary,
+      transcript: text.transcript,
       user_notes: text.notes,
       thumbnail,
       review_status: reviewStatus,

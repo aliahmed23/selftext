@@ -22,7 +22,8 @@ create table captures (
   board_column text not null default 'review', -- legacy, replaced by review_status
   review_status text not null default 'unreviewed'
     check (review_status in ('unreviewed', 'eh_fine', 'banger', 'wall_of_fame')),
-  thumbnail text
+  thumbnail text,
+  transcript text
 );
 
 create index captures_status_idx on captures(status);

@@ -6,6 +6,7 @@ import { formatDate } from "@/lib/date";
 import CopyButton from "./CopyButton";
 import DeleteButton from "./DeleteButton";
 import Thumb from "./Thumb";
+import Transcript from "./Transcript";
 
 export default function CardModal({
   capture,
@@ -191,6 +192,8 @@ export default function CardModal({
               placeholder="What this is about"
             />
           </div>
+
+          <Transcript captureId={capture.id} />
 
           <div>
             <p className="field-label">Date Sent</p>

@@ -6,11 +6,13 @@ export default function CopyButton({
   text,
   className,
   label,
+  title = "Copy link",
 }: {
   text: string;
   className: string;
   /** Visible text. Leave out for an icon-only button. */
   label?: string;
+  title?: string;
 }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
 
@@ -36,8 +38,8 @@ export default function CopyButton({
     <button
       type="button"
       className={className}
-      title={message ?? "Copy link"}
-      aria-label={message ?? "Copy link"}
+      title={message ?? title}
+      aria-label={message ?? title}
       onPointerDown={(e) => e.stopPropagation()}
       onClick={copy}
     >
