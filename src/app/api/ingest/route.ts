@@ -1,28 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
 import { extractLinkBase } from "@/lib/link";
+import { getOwner, parseHttpUrl, parseOption } from "@/lib/ingest";
 import { REVIEW_STATUSES } from "@/lib/types";
 
 export const runtime = "nodejs";
 
 const TEXT_FIELDS = ["title", "category", "summary", "transcript", "notes"] as const;
-
-function parseHttpUrl(value: unknown): string | null {
-  if (typeof value !== "string") return null;
-  try {
-    const url = new URL(value.trim());
-    return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Accepts either the label ("Eh fine") or the id ("eh_fine"), in any case. */
-function parseStatus(value: unknown): string | null {
-  if (typeof value !== "string") return null;
-  const id = value.trim().toLowerCase().replace(/[\s-]+/g, "_");
-  return REVIEW_STATUSES.find((s) => s.id === id)?.id ?? null;
-}
 
 function badRequest(error: string) {
   return NextResponse.json({ ok: false, error }, { status: 400 });
@@ -33,6 +17,7 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({
     description:
       "Save a link to SelfText. Send one POST request per link, with a JSON body.",
+    for_thoughts: `For a thought, to-do or note that isn't a link, use ${req.nextUrl.origin}/api/ingest/thought instead.`,
     method: "POST",
     url: `${req.nextUrl.origin}/api/ingest`,
     headers: { "Content-Type": "application/json" },
@@ -88,7 +73,7 @@ export async function POST(req: NextRequest) {
     return badRequest("thumbnail must be an http(s) URL");
   }
 
-  const reviewStatus = body.status ? parseStatus(body.status) : "unreviewed";
+  const reviewStatus = body.status ? parseOption(body.status, REVIEW_STATUSES) : "unreviewed";
   if (!reviewStatus) {
     return badRequest(
       `status must be one of: ${REVIEW_STATUSES.map((s) => s.label).join(", ")}`
@@ -101,13 +86,7 @@ export async function POST(req: NextRequest) {
     return badRequest("date must be an ISO 8601 timestamp");
   }
 
-  // Single-user app: agent captures belong to the first (only) user.
-  const { data: user, error: userError } = await supabase
-    .from("users")
-    .select("id")
-    .order("created_at", { ascending: true })
-    .limit(1)
-    .single();
+  const { data: user, error: userError } = await getOwner();
 
   if (userError) {
     return NextResponse.json({ ok: false, error: userError.message }, { status: 500 });

@@ -8,14 +8,16 @@ import {
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
+import Card from "./Card";
 import Header from "./Header";
+import SearchBox from "./SearchBox";
 import Column from "./Column";
 import ContextMenu from "./ContextMenu";
 import CardModal from "./CardModal";
 import { REVIEW_STATUSES, type ReviewStatus, type Capture } from "@/lib/types";
 import { matchesSearch, searchTerms, type TranscriptMatches } from "@/lib/search";
 
-export default function Board() {
+export default function Board({ toggle }: { toggle: React.ReactNode }) {
   const [captures, setCaptures] = useState<Capture[]>([]);
   const [loading, setLoading] = useState(true);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -132,19 +134,13 @@ export default function Board() {
 
   const header = (
     <Header>
-      <div className="search">
-        <input
-          type="search"
-          className="field-input search__input"
-          placeholder="Search everything"
-          aria-label="Search all cards"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-        <span className="search__status" role="status">
-          {loading ? "" : searchStatus}
-        </span>
-      </div>
+      {toggle}
+      <SearchBox
+        value={query}
+        onChange={setQuery}
+        label="Search links"
+        status={loading ? "" : searchStatus}
+      />
     </Header>
   );
 
@@ -162,17 +158,22 @@ export default function Board() {
       {header}
       <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
         <div className="board">
-          {REVIEW_STATUSES.map((col) => (
-            <Column
-              key={col.id}
-              id={col.id}
-              label={col.label}
-              captures={visible.filter((c) => c.review_status === col.id)}
-              onOpen={handleOpen}
-              onContextMenu={handleContextMenu}
-              onDelete={handleDelete}
-            />
-          ))}
+          {REVIEW_STATUSES.map((col) => {
+            const items = visible.filter((c) => c.review_status === col.id);
+            return (
+              <Column key={col.id} id={col.id} label={col.label} count={items.length}>
+                {items.map((capture) => (
+                  <Card
+                    key={capture.id}
+                    capture={capture}
+                    onOpen={handleOpen}
+                    onContextMenu={handleContextMenu}
+                    onDelete={handleDelete}
+                  />
+                ))}
+              </Column>
+            );
+          })}
         </div>
       </DndContext>
 

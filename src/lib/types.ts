@@ -30,3 +30,23 @@ export interface Capture {
   /** The user's Status. */
   review_status: ReviewStatus;
 }
+
+export type ThoughtStatus = "unreviewed" | "processed" | "bangers";
+
+export const THOUGHT_STATUSES: { id: ThoughtStatus; label: string }[] = [
+  { id: "unreviewed", label: "Unreviewed" },
+  { id: "processed", label: "Processed" },
+  { id: "bangers", label: "Bangers" },
+];
+
+export interface Thought {
+  id: string;
+  /** When the thought was sent. Shown as Date Sent. */
+  created_at: string;
+  text: string | null;
+  /** URL of the audio file. */
+  voice_memo: string | null;
+  /** 1-2 word label chosen by the agent. */
+  category: string | null;
+  status: ThoughtStatus;
+}
