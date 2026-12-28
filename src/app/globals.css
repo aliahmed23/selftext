@@ -56,19 +56,60 @@ button {
 
 .search .search__input {
   max-width: 320px;
+  height: 36px;
+  border-radius: 10px;
 }
 
-.search .category-filter {
-  width: 170px;
-  height: 34px;
+/* Matches .view-toggle. */
+.category-filter {
+  position: relative;
   flex-shrink: 0;
-  padding: 0 8px;
-  text-overflow: ellipsis;
+  padding: 3px;
+  border-radius: 10px;
+  background: #f0f0f0;
 }
 
-.search .category-filter--active {
-  border-color: #000;
+.category-filter__select {
+  display: block;
+  field-sizing: content;
+  max-width: 200px;
+  height: 30px;
+  padding: 0 32px 0 14px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: #666;
+  font-family: inherit;
+  font-size: 13px;
   font-weight: 500;
+  text-overflow: ellipsis;
+  appearance: none;
+  cursor: pointer;
+}
+
+.category-filter__select:hover,
+.category-filter--active .category-filter__select {
+  color: #000;
+}
+
+.category-filter--active .category-filter__select {
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.category-filter__arrow {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  width: 13px;
+  height: 13px;
+  transform: translateY(-50%);
+  fill: none;
+  stroke: #666;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
 }
 
 /* 16px text stops iOS from zooming in when a field is tapped. */
@@ -91,8 +132,8 @@ button {
     font-size: 16px;
   }
 
-  .search .category-filter {
-    width: 150px;
+  .category-filter__select {
+    max-width: 160px;
     font-size: 16px;
   }
 }
