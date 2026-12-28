@@ -35,7 +35,8 @@ export type ThoughtStatus = "unreviewed" | "processed" | "bangers";
 
 export const THOUGHT_STATUSES: { id: ThoughtStatus; label: string }[] = [
   { id: "unreviewed", label: "Unreviewed" },
-  { id: "processed", label: "Processed" },
+  // Stored as "processed" (its original name); shown as "Eh fine".
+  { id: "processed", label: "Eh fine" },
   { id: "bangers", label: "Bangers" },
 ];
 

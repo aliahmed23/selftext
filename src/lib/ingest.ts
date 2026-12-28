@@ -16,8 +16,9 @@ export function parseOption<T extends string>(
   options: { id: T; label: string }[]
 ): T | null {
   if (typeof value !== "string") return null;
-  const id = value.trim().toLowerCase().replace(/[\s-]+/g, "_");
-  return options.find((o) => o.id === id)?.id ?? null;
+  const normalize = (s: string) => s.trim().toLowerCase().replace(/[\s-]+/g, "_");
+  const wanted = normalize(value);
+  return options.find((o) => o.id === wanted || normalize(o.label) === wanted)?.id ?? null;
 }
 
 /** Single-user app: anything an agent sends belongs to the first (only) user. */
