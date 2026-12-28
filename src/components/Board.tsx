@@ -8,16 +8,52 @@ import {
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
+import Header from "./Header";
 import Column from "./Column";
 import ContextMenu from "./ContextMenu";
 import CardModal from "./CardModal";
 import { REVIEW_STATUSES, type ReviewStatus, type Capture } from "@/lib/types";
+import { matchesSearch, searchTerms, type TranscriptMatches } from "@/lib/search";
 
 export default function Board() {
   const [captures, setCaptures] = useState<Capture[]>([]);
   const [loading, setLoading] = useState(true);
   const [openId, setOpenId] = useState<string | null>(null);
   const [menu, setMenu] = useState<{ x: number; y: number; id: string } | null>(null);
+
+  const [query, setQuery] = useState("");
+  const [transcripts, setTranscripts] = useState<TranscriptMatches>({});
+  const [transcriptSearch, setTranscriptSearch] = useState<"idle" | "searching" | "failed">("idle");
+
+  const terms = searchTerms(query);
+  const termsKey = terms.join(" ");
+
+  // Transcripts aren't loaded with the board, so look those up on the server.
+  useEffect(() => {
+    if (!termsKey) {
+      setTranscriptSearch("idle");
+      return;
+    }
+    const controller = new AbortController();
+    setTranscriptSearch("searching");
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/captures/search?q=${encodeURIComponent(termsKey)}`, {
+          signal: controller.signal,
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        setTranscripts(data.matches);
+        setTranscriptSearch("idle");
+      } catch {
+        if (!controller.signal.aborted) setTranscriptSearch("failed");
+      }
+    }, 250);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [termsKey]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } })
@@ -80,12 +116,50 @@ export default function Board() {
 
   const openCapture = captures.find((c) => c.id === openId) ?? null;
 
+  const visible = terms.length
+    ? captures.filter((c) => matchesSearch(c, terms, transcripts))
+    : captures;
+
+  const searchStatus = !terms.length
+    ? ""
+    : transcriptSearch === "failed"
+      ? `${visible.length} found (couldn't search transcripts)`
+      : transcriptSearch === "searching" && visible.length === 0
+        ? "Searching..."
+        : visible.length === 0
+          ? "No matches"
+          : `${visible.length} found`;
+
+  const header = (
+    <Header>
+      <div className="search">
+        <input
+          type="search"
+          className="field-input search__input"
+          placeholder="Search everything"
+          aria-label="Search all cards"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <span className="search__status" role="status">
+          {loading ? "" : searchStatus}
+        </span>
+      </div>
+    </Header>
+  );
+
   if (loading) {
-    return <div className="board">Loading...</div>;
+    return (
+      <>
+        {header}
+        <div className="board">Loading...</div>
+      </>
+    );
   }
 
   return (
     <>
+      {header}
       <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
         <div className="board">
           {REVIEW_STATUSES.map((col) => (
@@ -93,7 +167,7 @@ export default function Board() {
               key={col.id}
               id={col.id}
               label={col.label}
-              captures={captures.filter((c) => c.review_status === col.id)}
+              captures={visible.filter((c) => c.review_status === col.id)}
               onOpen={handleOpen}
               onContextMenu={handleContextMenu}
               onDelete={handleDelete}

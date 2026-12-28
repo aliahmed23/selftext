@@ -24,6 +24,7 @@ button {
 
 .app-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   padding: 16px 24px;
@@ -41,6 +42,34 @@ button {
   font-size: 20px;
   font-weight: 600;
   margin: 0;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 280px;
+  margin-left: 12px;
+}
+
+.search__input {
+  max-width: 420px;
+}
+
+/* Stops iOS from zooming in when the box is tapped. */
+@media (max-width: 600px) {
+  .search {
+    margin-left: 0;
+  }
+
+  .search .search__input {
+    font-size: 16px;
+  }
+}
+
+.search__status {
+  font-size: 13px;
+  color: #707070;
 }
 
 /* ---------- Board ---------- */
