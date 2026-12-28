@@ -48,12 +48,13 @@ button {
   display: flex;
   align-items: center;
   gap: 12px;
+  justify-content: flex-end;
   flex: 1 1 280px;
   margin-left: 12px;
 }
 
-.search__input {
-  max-width: 420px;
+.search .search__input {
+  max-width: 320px;
 }
 
 /* Stops iOS from zooming in when the box is tapped. */
@@ -62,12 +63,19 @@ button {
     margin-left: 0;
   }
 
+  .search .search__status {
+    order: 0;
+  }
+
   .search .search__input {
+    max-width: none;
     font-size: 16px;
   }
 }
 
 .search__status {
+  order: -1;
+  flex-shrink: 0;
   font-size: 13px;
   color: #707070;
 }
