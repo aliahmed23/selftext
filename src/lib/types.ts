@@ -44,7 +44,7 @@ export interface Thought {
   /** When the thought was sent. Shown as Date Sent. */
   created_at: string;
   text: string | null;
-  /** URL of the audio file. */
+  /** URL that plays our stored copy of the audio. */
   voice_memo: string | null;
   /** 1-2 word label chosen by the agent. */
   category: string | null;

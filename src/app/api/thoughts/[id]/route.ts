@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
 import { parseOption } from "@/lib/ingest";
 import { THOUGHT_STATUSES } from "@/lib/types";
+import { removeVoiceMemo, withPlayableMemo } from "@/lib/voice-memo";
 
 export const runtime = "nodejs";
 
@@ -43,7 +44,7 @@ export async function PATCH(
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  return NextResponse.json({ thought: data });
+  return NextResponse.json({ thought: withPlayableMemo(data) });
 }
 
 export async function DELETE(
@@ -52,11 +53,18 @@ export async function DELETE(
 ) {
   const { id } = await params;
 
-  const { error } = await supabase.from("thoughts").delete().eq("id", id);
+  const { data, error } = await supabase
+    .from("thoughts")
+    .delete()
+    .eq("id", id)
+    .select("voice_memo")
+    .maybeSingle();
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
+
+  if (data?.voice_memo) await removeVoiceMemo(data.voice_memo);
 
   return NextResponse.json({ ok: true });
 }
