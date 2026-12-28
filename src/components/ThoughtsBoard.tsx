@@ -13,6 +13,8 @@ import { searchTerms } from "@/lib/search";
 import Column from "./Column";
 import Header from "./Header";
 import SearchBox from "./SearchBox";
+import CategoryFilter from "./CategoryFilter";
+import { ALL_CATEGORIES, categoryOptions, inCategory } from "@/lib/categories";
 import ThoughtCard from "./ThoughtCard";
 import ThoughtModal from "./ThoughtModal";
 
@@ -21,6 +23,7 @@ export default function ThoughtsBoard({ toggle }: { toggle: React.ReactNode }) {
   const [loadState, setLoadState] = useState<"loading" | "ready" | "failed">("loading");
   const [openId, setOpenId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  const [category, setCategory] = useState(ALL_CATEGORIES);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } })
@@ -81,7 +84,13 @@ export default function ThoughtsBoard({ toggle }: { toggle: React.ReactNode }) {
   }
 
   const terms = searchTerms(query);
+  const categories = categoryOptions(thoughts);
+  // If the last card in the chosen category goes away, show everything again.
+  const activeCategory = categories.some((c) => c.key === category)
+    ? category
+    : ALL_CATEGORIES;
   const visible = thoughts.filter((t) => {
+    if (!inCategory(t, activeCategory)) return false;
     const text = `${t.text ?? ""}\n${t.category ?? ""}`.toLowerCase();
     return terms.every((term) => text.includes(term));
   });
@@ -98,7 +107,9 @@ export default function ThoughtsBoard({ toggle }: { toggle: React.ReactNode }) {
     <>
       <Header>
         {toggle}
-        <SearchBox value={query} onChange={setQuery} label="Search thoughts" status={searchStatus} />
+        <SearchBox value={query} onChange={setQuery} label="Search thoughts" status={searchStatus}>
+          <CategoryFilter options={categories} value={activeCategory} onChange={setCategory} />
+        </SearchBox>
       </Header>
 
       {loadState !== "ready" ? (

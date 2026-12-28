@@ -5,14 +5,18 @@ export default function SearchBox({
   onChange,
   label,
   status,
+  children,
 }: {
   value: string;
   onChange: (value: string) => void;
   label: string;
   status: string;
+  /** Filters shown beside the box. */
+  children?: React.ReactNode;
 }) {
   return (
     <div className="search">
+      {children}
       <input
         type="search"
         className="field-input search__input"

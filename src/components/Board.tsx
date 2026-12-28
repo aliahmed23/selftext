@@ -11,6 +11,8 @@ import {
 import Card from "./Card";
 import Header from "./Header";
 import SearchBox from "./SearchBox";
+import CategoryFilter from "./CategoryFilter";
+import { ALL_CATEGORIES, categoryOptions, inCategory } from "@/lib/categories";
 import Column from "./Column";
 import ContextMenu from "./ContextMenu";
 import CardModal from "./CardModal";
@@ -24,6 +26,7 @@ export default function Board({ toggle }: { toggle: React.ReactNode }) {
   const [menu, setMenu] = useState<{ x: number; y: number; id: string } | null>(null);
 
   const [query, setQuery] = useState("");
+  const [category, setCategory] = useState(ALL_CATEGORIES);
   const [transcripts, setTranscripts] = useState<TranscriptMatches>({});
   const [transcriptSearch, setTranscriptSearch] = useState<"idle" | "searching" | "failed">("idle");
 
@@ -118,9 +121,16 @@ export default function Board({ toggle }: { toggle: React.ReactNode }) {
 
   const openCapture = captures.find((c) => c.id === openId) ?? null;
 
-  const visible = terms.length
-    ? captures.filter((c) => matchesSearch(c, terms, transcripts))
-    : captures;
+  const categories = categoryOptions(captures);
+  // If the last card in the chosen category goes away, show everything again.
+  const activeCategory = categories.some((c) => c.key === category)
+    ? category
+    : ALL_CATEGORIES;
+  const visible = captures.filter(
+    (c) =>
+      inCategory(c, activeCategory) &&
+      (!terms.length || matchesSearch(c, terms, transcripts))
+  );
 
   const searchStatus = !terms.length
     ? ""
@@ -140,7 +150,9 @@ export default function Board({ toggle }: { toggle: React.ReactNode }) {
         onChange={setQuery}
         label="Search links"
         status={loading ? "" : searchStatus}
-      />
+      >
+        <CategoryFilter options={categories} value={activeCategory} onChange={setCategory} />
+      </SearchBox>
     </Header>
   );
 

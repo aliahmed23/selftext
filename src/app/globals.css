@@ -58,10 +58,25 @@ button {
   max-width: 320px;
 }
 
-/* Stops iOS from zooming in when the box is tapped. */
+.search .category-filter {
+  width: 170px;
+  height: 34px;
+  flex-shrink: 0;
+  padding: 0 8px;
+  text-overflow: ellipsis;
+}
+
+.search .category-filter--active {
+  border-color: #000;
+  font-weight: 500;
+}
+
+/* 16px text stops iOS from zooming in when a field is tapped. */
 @media (max-width: 600px) {
   .search {
     margin-left: 0;
+    flex-wrap: wrap;
+    justify-content: flex-start;
   }
 
   .search .search__status {
@@ -70,6 +85,14 @@ button {
 
   .search .search__input {
     max-width: none;
+    flex: 1 1 140px;
+    width: auto;
+    min-width: 0;
+    font-size: 16px;
+  }
+
+  .search .category-filter {
+    width: 150px;
     font-size: 16px;
   }
 }
