@@ -39,6 +39,7 @@ button {
 }
 
 .app-header__title {
+  font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
   font-size: 20px;
   font-weight: 600;
   margin: 0;
