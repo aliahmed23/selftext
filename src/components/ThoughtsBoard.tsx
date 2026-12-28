@@ -9,16 +9,17 @@ import {
   type DragEndEvent,
 } from "@dnd-kit/core";
 import { THOUGHT_STATUSES, type Thought, type ThoughtStatus } from "@/lib/types";
-import { searchTerms } from "@/lib/search";
+import { archiveSettled, setArchived } from "@/lib/archive";
+import { searchTerms, thoughtMatchesSearch } from "@/lib/search";
 import Column from "./Column";
-import Header from "./Header";
+import Header, { type Nav } from "./Header";
 import SearchBox from "./SearchBox";
 import CategoryFilter from "./CategoryFilter";
 import { ALL_CATEGORIES, categoryOptions, inCategory } from "@/lib/categories";
 import ThoughtCard from "./ThoughtCard";
 import ThoughtModal from "./ThoughtModal";
 
-export default function ThoughtsBoard({ toggle }: { toggle: React.ReactNode }) {
+export default function ThoughtsBoard({ nav }: { nav: Nav }) {
   const [thoughts, setThoughts] = useState<Thought[]>([]);
   const [loadState, setLoadState] = useState<"loading" | "ready" | "failed">("loading");
   const [openId, setOpenId] = useState<string | null>(null);
@@ -31,7 +32,8 @@ export default function ThoughtsBoard({ toggle }: { toggle: React.ReactNode }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/thoughts", { signal: controller.signal })
+    archiveSettled()
+      .then(() => fetch("/api/thoughts", { signal: controller.signal }))
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
@@ -69,6 +71,19 @@ export default function ThoughtsBoard({ toggle }: { toggle: React.ReactNode }) {
     }
   }
 
+  async function handleArchive(id: string) {
+    if (openId === id) setOpenId(null);
+    const archived = thoughts.find((c) => c.id === id);
+    setThoughts((prev) => prev.filter((c) => c.id !== id));
+
+    if (!(await setArchived("thoughts", id, true)) && archived) {
+      setThoughts((prev) =>
+        [...prev, archived].sort((a, b) => b.created_at.localeCompare(a.created_at))
+      );
+      window.alert("Couldn't archive that thought. Please try again.");
+    }
+  }
+
   async function handleDelete(id: string) {
     if (openId === id) setOpenId(null);
     const removed = thoughts.find((t) => t.id === id);
@@ -89,11 +104,9 @@ export default function ThoughtsBoard({ toggle }: { toggle: React.ReactNode }) {
   const activeCategory = categories.some((c) => c.key === category)
     ? category
     : ALL_CATEGORIES;
-  const visible = thoughts.filter((t) => {
-    if (!inCategory(t, activeCategory)) return false;
-    const text = `${t.text ?? ""}\n${t.category ?? ""}`.toLowerCase();
-    return terms.every((term) => text.includes(term));
-  });
+  const visible = thoughts.filter(
+    (t) => inCategory(t, activeCategory) && thoughtMatchesSearch(t, terms)
+  );
   const searchStatus =
     !terms.length || loadState !== "ready"
       ? ""
@@ -105,8 +118,7 @@ export default function ThoughtsBoard({ toggle }: { toggle: React.ReactNode }) {
 
   return (
     <>
-      <Header>
-        {toggle}
+      <Header nav={nav}>
         <SearchBox value={query} onChange={setQuery} label="Search thoughts" status={searchStatus}>
           <CategoryFilter options={categories} value={activeCategory} onChange={setCategory} />
         </SearchBox>
@@ -131,6 +143,7 @@ export default function ThoughtsBoard({ toggle }: { toggle: React.ReactNode }) {
                       thought={t}
                       onOpen={setOpenId}
                       onDelete={handleDelete}
+                      onArchive={handleArchive}
                     />
                   ))}
                 </Column>
@@ -146,6 +159,7 @@ export default function ThoughtsBoard({ toggle }: { toggle: React.ReactNode }) {
           thought={open}
           onClose={() => setOpenId(null)}
           onDelete={() => handleDelete(open.id)}
+          onArchive={() => handleArchive(open.id)}
           onChange={(patch) => applyPatch(open.id, patch)}
         />
       )}

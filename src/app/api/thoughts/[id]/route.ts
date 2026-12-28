@@ -17,10 +17,13 @@ export async function PATCH(
     return NextResponse.json({ error: "invalid JSON body" }, { status: 400 });
   }
 
-  const update: { text?: string | null; category?: string | null; status?: string } = {};
+  const update: { text?: string | null; category?: string | null; status?: string; archived_at?: string | null } = {};
 
   if (typeof body.text === "string") update.text = body.text.trim() || null;
   if (typeof body.category === "string") update.category = body.category.trim() || null;
+  if (typeof body.archived === "boolean") {
+    update.archived_at = body.archived ? new Date().toISOString() : null;
+  }
   if (body.status !== undefined) {
     const status = parseOption(body.status, THOUGHT_STATUSES);
     if (!status) {

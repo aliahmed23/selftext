@@ -9,7 +9,7 @@ import {
   type DragEndEvent,
 } from "@dnd-kit/core";
 import Card from "./Card";
-import Header from "./Header";
+import Header, { type Nav } from "./Header";
 import SearchBox from "./SearchBox";
 import CategoryFilter from "./CategoryFilter";
 import { ALL_CATEGORIES, categoryOptions, inCategory } from "@/lib/categories";
@@ -17,9 +17,11 @@ import Column from "./Column";
 import ContextMenu from "./ContextMenu";
 import CardModal from "./CardModal";
 import { REVIEW_STATUSES, type ReviewStatus, type Capture } from "@/lib/types";
-import { matchesSearch, searchTerms, type TranscriptMatches } from "@/lib/search";
+import { archiveSettled, setArchived } from "@/lib/archive";
+import { matchesSearch, searchTerms } from "@/lib/search";
+import { useTranscriptSearch } from "@/lib/useTranscriptSearch";
 
-export default function Board({ toggle }: { toggle: React.ReactNode }) {
+export default function Board({ nav }: { nav: Nav }) {
   const [captures, setCaptures] = useState<Capture[]>([]);
   const [loading, setLoading] = useState(true);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -27,45 +29,17 @@ export default function Board({ toggle }: { toggle: React.ReactNode }) {
 
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState(ALL_CATEGORIES);
-  const [transcripts, setTranscripts] = useState<TranscriptMatches>({});
-  const [transcriptSearch, setTranscriptSearch] = useState<"idle" | "searching" | "failed">("idle");
 
   const terms = searchTerms(query);
-  const termsKey = terms.join(" ");
-
-  // Transcripts aren't loaded with the board, so look those up on the server.
-  useEffect(() => {
-    if (!termsKey) {
-      setTranscriptSearch("idle");
-      return;
-    }
-    const controller = new AbortController();
-    setTranscriptSearch("searching");
-    const timer = setTimeout(async () => {
-      try {
-        const res = await fetch(`/api/captures/search?q=${encodeURIComponent(termsKey)}`, {
-          signal: controller.signal,
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        setTranscripts(data.matches);
-        setTranscriptSearch("idle");
-      } catch {
-        if (!controller.signal.aborted) setTranscriptSearch("failed");
-      }
-    }, 250);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [termsKey]);
+  const { transcripts, describe } = useTranscriptSearch(terms);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } })
   );
 
   useEffect(() => {
-    fetch("/api/captures")
+    archiveSettled()
+      .then(() => fetch("/api/captures"))
       .then((res) => res.json())
       .then((data) => setCaptures(data.captures ?? []))
       .finally(() => setLoading(false));
@@ -100,6 +74,20 @@ export default function Board({ toggle }: { toggle: React.ReactNode }) {
     setMenu({ x: e.clientX, y: e.clientY, id });
   }
 
+  async function handleArchive(id: string) {
+    setMenu(null);
+    if (openId === id) setOpenId(null);
+    const archived = captures.find((c) => c.id === id);
+    setCaptures((prev) => prev.filter((c) => c.id !== id));
+
+    if (!(await setArchived("captures", id, true)) && archived) {
+      setCaptures((prev) =>
+        [...prev, archived].sort((a, b) => b.created_at.localeCompare(a.created_at))
+      );
+      window.alert("Couldn't archive that card. Please try again.");
+    }
+  }
+
   async function handleDelete(id: string) {
     setMenu(null);
     if (openId === id) setOpenId(null);
@@ -132,24 +120,13 @@ export default function Board({ toggle }: { toggle: React.ReactNode }) {
       (!terms.length || matchesSearch(c, terms, transcripts))
   );
 
-  const searchStatus = !terms.length
-    ? ""
-    : transcriptSearch === "failed"
-      ? `${visible.length} found (couldn't search transcripts)`
-      : transcriptSearch === "searching" && visible.length === 0
-        ? "Searching..."
-        : visible.length === 0
-          ? "No matches"
-          : `${visible.length} found`;
-
   const header = (
-    <Header>
-      {toggle}
+    <Header nav={nav}>
       <SearchBox
         value={query}
         onChange={setQuery}
         label="Search links"
-        status={loading ? "" : searchStatus}
+        status={loading ? "" : describe(visible.length)}
       >
         <CategoryFilter options={categories} value={activeCategory} onChange={setCategory} />
       </SearchBox>
@@ -181,6 +158,7 @@ export default function Board({ toggle }: { toggle: React.ReactNode }) {
                     onOpen={handleOpen}
                     onContextMenu={handleContextMenu}
                     onDelete={handleDelete}
+                    onArchive={handleArchive}
                   />
                 ))}
               </Column>
@@ -193,6 +171,7 @@ export default function Board({ toggle }: { toggle: React.ReactNode }) {
         <ContextMenu
           x={menu.x}
           y={menu.y}
+          onArchive={() => handleArchive(menu.id)}
           onDelete={() => handleDelete(menu.id)}
           onClose={() => setMenu(null)}
         />
@@ -203,6 +182,7 @@ export default function Board({ toggle }: { toggle: React.ReactNode }) {
           capture={openCapture}
           onClose={() => setOpenId(null)}
           onDelete={() => handleDelete(openCapture.id)}
+          onArchive={() => handleArchive(openCapture.id)}
           onSaved={(patch) => handleSaved(openCapture.id, patch)}
         />
       )}

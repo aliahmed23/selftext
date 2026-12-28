@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { REVIEW_STATUSES, type Capture, type ReviewStatus } from "@/lib/types";
 import { formatDate } from "@/lib/date";
+import ArchiveButton from "./ArchiveButton";
 import CopyButton from "./CopyButton";
 import DeleteButton from "./DeleteButton";
 import Thumb from "./Thumb";
@@ -12,11 +13,14 @@ export default function CardModal({
   capture,
   onClose,
   onDelete,
+  onArchive,
   onSaved,
 }: {
   capture: Capture;
   onClose: () => void;
   onDelete: () => void;
+  /** Archives the card, or puts it back if it's archived. */
+  onArchive: () => void;
   onSaved: (patch: Partial<Capture>) => void;
 }) {
   const [title, setTitle] = useState(capture.title ?? "");
@@ -31,6 +35,7 @@ export default function CardModal({
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const firstRun = useRef(true);
+  const pendingSave = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     if (firstRun.current) {
@@ -39,7 +44,8 @@ export default function CardModal({
     }
     if (debounceRef.current) clearTimeout(debounceRef.current);
     setSaving(true);
-    debounceRef.current = setTimeout(async () => {
+    const save = async () => {
+      pendingSave.current = null;
       const patch = {
         title,
         url,
@@ -54,6 +60,7 @@ export default function CardModal({
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(patch),
+          keepalive: true,
         });
         if (res.ok) {
           onSaved(patch);
@@ -61,13 +68,22 @@ export default function CardModal({
       } finally {
         setSaving(false);
       }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, 600);
+    };
+    pendingSave.current = save;
+    debounceRef.current = setTimeout(save, 600);
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [title, url, notes, category, summary, thumbnail, reviewStatus]);
+
+  // Closing or archiving right after an edit still saves it.
+  useEffect(() => () => pendingSave.current?.(), []);
+
+  function handleDelete() {
+    pendingSave.current = null;
+    onDelete();
+  }
 
   useEffect(() => {
     function handleKey(e: KeyboardEvent) {
@@ -211,7 +227,15 @@ export default function CardModal({
           </div>
 
           <div className="modal__footer">
-            <DeleteButton className="modal__delete" onDelete={onDelete} />
+            <div className="modal__tools">
+              <DeleteButton className="modal__delete" onDelete={handleDelete} />
+              <ArchiveButton
+                className="modal__archive"
+                archived={capture.archived_at !== null}
+                onClick={onArchive}
+                showLabel
+              />
+            </div>
             <span className="save-indicator">{saving ? "Saving..." : "Saved"}</span>
           </div>
         </div>

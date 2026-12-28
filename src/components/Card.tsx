@@ -3,6 +3,7 @@
 import { useDraggable } from "@dnd-kit/core";
 import type { Capture } from "@/lib/types";
 import { formatDate } from "@/lib/date";
+import ArchiveButton from "./ArchiveButton";
 import CopyButton from "./CopyButton";
 import DeleteButton from "./DeleteButton";
 import Thumb from "./Thumb";
@@ -12,11 +13,14 @@ export default function Card({
   onOpen,
   onContextMenu,
   onDelete,
+  onArchive,
 }: {
   capture: Capture;
   onOpen: (id: string) => void;
-  onContextMenu: (e: React.MouseEvent, id: string) => void;
+  onContextMenu?: (e: React.MouseEvent, id: string) => void;
   onDelete: (id: string) => void;
+  /** Archives the card, or puts it back if it's archived. */
+  onArchive: (id: string) => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: capture.id,
@@ -39,10 +43,17 @@ export default function Card({
       {...attributes}
       className={`card${isDragging ? " card--dragging" : ""}`}
       onClick={() => onOpen(capture.id)}
-      onContextMenu={(e) => onContextMenu(e, capture.id)}
+      onContextMenu={(e) => onContextMenu?.(e, capture.id)}
     >
       <Thumb id={capture.id} src={capture.thumbnail} className="card__thumb" />
-      <DeleteButton className="card__delete" onDelete={() => onDelete(capture.id)} />
+      <div className="card__tools">
+        <DeleteButton className="card__delete" onDelete={() => onDelete(capture.id)} />
+        <ArchiveButton
+          className="card__archive"
+          archived={capture.archived_at !== null}
+          onClick={() => onArchive(capture.id)}
+        />
+      </div>
       {capture.url && (
         <div className="card__actions">
           <CopyButton text={capture.url} className="card__link-btn card__copy" />

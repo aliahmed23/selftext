@@ -10,7 +10,7 @@ export function parseHttpUrl(value: unknown): string | null {
   }
 }
 
-/** Matches a label ("Eh fine") or id ("eh_fine"), in any case. */
+/** Matches a label ("Hall of Fame") or id ("hall_of_fame"), in any case. */
 export function parseOption<T extends string>(
   value: unknown,
   options: { id: T; label: string }[]

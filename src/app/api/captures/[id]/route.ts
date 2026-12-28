@@ -49,6 +49,9 @@ export async function PATCH(
   if (typeof body.category === "string") update.category = body.category.trim() || null;
   if (typeof body.summary === "string") update.summary = body.summary.trim() || null;
   if (typeof body.thumbnail === "string") update.thumbnail = body.thumbnail.trim() || null;
+  if (typeof body.archived === "boolean") {
+    update.archived_at = body.archived ? new Date().toISOString() : null;
+  }
   if (typeof body.review_status === "string") {
     if (!ALLOWED_STATUSES.has(body.review_status)) {
       return NextResponse.json({ error: "invalid review_status" }, { status: 400 });

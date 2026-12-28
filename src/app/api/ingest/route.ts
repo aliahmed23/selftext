@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
 import { extractLinkBase } from "@/lib/link";
 import { getOwner, parseHttpUrl, parseOption } from "@/lib/ingest";
-import { REVIEW_STATUSES } from "@/lib/types";
+import { OLD_REVIEW_STATUSES, REVIEW_STATUSES } from "@/lib/types";
 
 export const runtime = "nodejs";
 
@@ -73,7 +73,9 @@ export async function POST(req: NextRequest) {
     return badRequest("thumbnail must be an http(s) URL");
   }
 
-  const reviewStatus = body.status ? parseOption(body.status, REVIEW_STATUSES) : "unreviewed";
+  const reviewStatus = body.status
+    ? parseOption(body.status, [...REVIEW_STATUSES, ...OLD_REVIEW_STATUSES])
+    : "unreviewed";
   if (!reviewStatus) {
     return badRequest(
       `status must be one of: ${REVIEW_STATUSES.map((s) => s.label).join(", ")}`

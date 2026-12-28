@@ -1,4 +1,4 @@
-import type { Capture } from "./types";
+import type { Capture, Thought } from "./types";
 
 export const MAX_TERMS = 8;
 
@@ -31,4 +31,9 @@ export function matchesSearch(
   return terms.every(
     (term) => text.includes(term) || transcripts[term]?.includes(capture.id)
   );
+}
+
+export function thoughtMatchesSearch(thought: Thought, terms: string[]): boolean {
+  const text = `${thought.text ?? ""}\n${thought.category ?? ""}`.toLowerCase();
+  return terms.every((term) => text.includes(term));
 }

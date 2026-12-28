@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { THOUGHT_STATUSES, type Thought, type ThoughtStatus } from "@/lib/types";
 import { formatDate } from "@/lib/date";
+import ArchiveButton from "./ArchiveButton";
 import CopyButton from "./CopyButton";
 import DeleteButton from "./DeleteButton";
 import VoiceMemo from "./VoiceMemo";
@@ -13,11 +14,14 @@ export default function ThoughtModal({
   thought,
   onClose,
   onDelete,
+  onArchive,
   onChange,
 }: {
   thought: Thought;
   onClose: () => void;
   onDelete: () => void;
+  /** Archives the card, or puts it back if it's archived. */
+  onArchive: () => void;
   onChange: (patch: Patch) => void;
 }) {
   const [saveState, setSaveState] = useState<"saved" | "saving" | "failed">("saved");
@@ -57,6 +61,11 @@ export default function ThoughtModal({
   function close() {
     save();
     onClose();
+  }
+
+  function handleArchive() {
+    save();
+    onArchive();
   }
 
   function handleDelete() {
@@ -147,7 +156,15 @@ export default function ThoughtModal({
           )}
 
           <div className="modal__footer">
-            <DeleteButton className="modal__delete" onDelete={handleDelete} />
+            <div className="modal__tools">
+              <DeleteButton className="modal__delete" onDelete={handleDelete} />
+              <ArchiveButton
+                className="modal__archive"
+                archived={thought.archived_at !== null}
+                onClick={handleArchive}
+                showLabel
+              />
+            </div>
             <span className="save-indicator" role="status">
               {saveState === "saving"
                 ? "Saving..."

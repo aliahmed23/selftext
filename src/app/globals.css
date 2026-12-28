@@ -172,6 +172,62 @@ button {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
 }
 
+.archive-nav {
+  margin-left: 0;
+}
+
+.archive-nav__btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 600px) {
+  .archive-nav__label {
+    display: none;
+  }
+
+  /* Keeps the archive in the upper right, with search on its own row. */
+  .app-header {
+    gap: 12px 8px;
+    padding: 16px;
+  }
+
+  .app-header .view-toggle {
+    margin-left: 0;
+  }
+
+  .app-header .archive-nav {
+    margin-left: auto;
+  }
+
+  .app-header .view-toggle__btn {
+    padding: 0 10px;
+  }
+
+  .app-header .search {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
+/* ---------- Archive ---------- */
+
+.archive {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  align-items: start;
+  padding: 24px;
+}
+
+.archive-empty {
+  margin: 0;
+  padding: 24px;
+  color: #707070;
+  font-size: 14px;
+}
+
 /* ---------- Board ---------- */
 
 .board {
@@ -574,16 +630,28 @@ button {
   color: #fff;
 }
 
-.card__delete {
+.archive-btn:hover {
+  color: #000;
+}
+
+.card__tools {
   position: absolute;
   top: 8px;
   left: 8px;
+  display: flex;
+  gap: 6px;
+}
+
+.modal__tools {
+  display: flex;
+  gap: 6px;
 }
 
 /* Quiet until the card is hovered or focused; always shown on touch screens. */
 @media (hover: hover) {
   .card__delete,
   .thought__delete,
+  .card__archive,
   .card__copy {
     opacity: 0;
     transition: opacity 0.15s ease;
@@ -593,6 +661,8 @@ button {
   .card:hover .thought__delete,
   .thought__delete:focus-visible,
   .card:hover .card__copy,
+  .card:hover .card__archive,
+  .card__archive:focus-visible,
   .card__delete:focus-visible,
   .card__copy:focus-visible {
     opacity: 1;
