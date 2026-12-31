@@ -155,6 +155,7 @@ button {
 }
 
 .view-toggle__btn {
+  position: relative;
   height: 30px;
   padding: 0 14px;
   border: none;
@@ -170,6 +171,34 @@ button {
   background: #fff;
   color: #000;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+/* Sits on the tab's corner, so it takes no extra room on phones. */
+.new-count {
+  position: absolute;
+  top: -10px;
+  right: -4px;
+  z-index: 1;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #e5342b;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .archive-nav {

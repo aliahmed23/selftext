@@ -24,7 +24,8 @@ create table captures (
     check (review_status in ('unreviewed', 'reviewing', 'banger', 'hall_of_fame')),
   thumbnail text,
   transcript text,
-  archived_at timestamptz -- empty means not archived
+  archived_at timestamptz, -- empty means not archived
+  seen_at timestamptz -- empty means new
 );
 
 create index captures_status_idx on captures(status);
@@ -41,6 +42,7 @@ create table if not exists thoughts (
   status text not null default 'unreviewed'
     check (status in ('unreviewed', 'processed', 'bangers')),
   archived_at timestamptz, -- empty means not archived
+  seen_at timestamptz, -- empty means new
   check (text is not null or voice_memo is not null)
 );
 

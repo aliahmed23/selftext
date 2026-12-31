@@ -5,9 +5,11 @@ export type View = "links" | "thoughts" | "archive";
 export interface Nav {
   view: View;
   onChange: (view: View) => void;
+  /** How many cards arrived since the last visit. */
+  newCounts: { links: number; thoughts: number };
 }
 
-const TABS: { id: View; label: string }[] = [
+const TABS: { id: "links" | "thoughts"; label: string }[] = [
   { id: "links", label: "Links" },
   { id: "thoughts", label: "Thoughts" },
 ];
@@ -27,6 +29,12 @@ export default function Header({ nav, children }: { nav: Nav; children?: React.R
             onClick={() => nav.onChange(t.id)}
           >
             {t.label}
+            {nav.newCounts[t.id] > 0 && (
+              <span className="new-count">
+                {nav.newCounts[t.id] > 99 ? "99+" : nav.newCounts[t.id]}
+                <span className="visually-hidden"> new</span>
+              </span>
+            )}
           </button>
         ))}
       </div>
